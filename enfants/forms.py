@@ -1,4 +1,5 @@
 import re
+from datetime import timedelta
 
 from django import forms
 from django.utils import timezone
@@ -13,6 +14,7 @@ from .models import (
     DemandeInscription,
     Presence,
     Enfant,
+    AGE_MAXIMAL_INSCRIPTION_ANNEES,
 )
 
 from compte.models import Educateur
@@ -115,6 +117,11 @@ class DemandeInscriptionForm(forms.ModelForm):
                 "class",
                 "form-control"
             )
+
+        self.fields["date_naissance"].widget.attrs["min"] = (
+            timezone.now().date()
+            - timedelta(days=365 * AGE_MAXIMAL_INSCRIPTION_ANNEES)
+        ).isoformat()
 
 
 class ContactUrgenceForm(forms.ModelForm):
