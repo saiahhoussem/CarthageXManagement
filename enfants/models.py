@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from PIL import Image
 
 from django.db import models
@@ -18,6 +20,7 @@ telephone_validator = RegexValidator(
 
 TAILLE_MAX_PHOTO = 5 * 1024 * 1024  # 5 Mo
 DIMENSION_MAX_PHOTO = 1600  # pixels, largeur et hauteur
+AGE_MAXIMAL_INSCRIPTION_ANNEES = 6
 
 
 def valider_taille_photo(fichier):
@@ -278,6 +281,19 @@ class DemandeInscription(models.Model):
             raise ValidationError({
                 "date_naissance":
                     "La date de naissance doit être dans le passé."
+            })
+
+        if (
+            self.date_naissance
+            and self.date_naissance < timezone.now().date() - timedelta(
+                days=365 * AGE_MAXIMAL_INSCRIPTION_ANNEES
+            )
+        ):
+            raise ValidationError({
+                "date_naissance":
+                    f"Cette date de naissance indique un enfant de plus de "
+                    f"{AGE_MAXIMAL_INSCRIPTION_ANNEES} ans, ce qui dépasse "
+                    f"l'âge accepté par la garderie. Veuillez vérifier la date."
             })
 
     def __str__(self):
