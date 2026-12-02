@@ -418,6 +418,8 @@ class AccepterDemandeInscriptionForm(forms.Form):
         )
 
 
+from datetime import date
+
 class PaiementCarteForm(forms.Form):
     numero_carte = forms.CharField(
         label="Numéro de carte",
@@ -433,14 +435,13 @@ class PaiementCarteForm(forms.Form):
     )
     cvv = forms.CharField(
         label="CVV",
-        max_length=4,
+        max_length=3,
         widget=forms.TextInput(attrs={"placeholder": "123"}),
         error_messages={"required": "Veuillez indiquer le code CVV de la carte."},
     )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-
         for field in self.fields.values():
             field.widget.attrs.setdefault("class", "form-control")
 
@@ -451,8 +452,8 @@ class PaiementCarteForm(forms.Form):
         if not chiffres.isdigit():
             raise forms.ValidationError("Le numéro de carte ne doit contenir que des chiffres.")
 
-        if len(chiffres) < 13 or len(chiffres) > 19:
-            raise forms.ValidationError("Le numéro de carte doit contenir entre 13 et 19 chiffres.")
+        if len(chiffres) != 16:
+            raise forms.ValidationError("Le numéro de carte doit contenir exactement 16 chiffres.")
 
         return valeur
 
@@ -462,13 +463,21 @@ class PaiementCarteForm(forms.Form):
         if not re.fullmatch(r"(0[1-9]|1[0-2])/\d{2}", valeur):
             raise forms.ValidationError("La date d'expiration doit être au format MM/AA.")
 
+        mois, annee = valeur.split("/")
+        mois = int(mois)
+        annee = 2000 + int(annee)
+
+        aujourd_hui = date.today()
+        if (annee, mois) < (aujourd_hui.year, aujourd_hui.month):
+            raise forms.ValidationError("La carte est expirée.")
+
         return valeur
 
     def clean_cvv(self):
         valeur = self.cleaned_data["cvv"]
 
-        if not re.fullmatch(r"\d{3,4}", valeur):
-            raise forms.ValidationError("Le code CVV doit contenir 3 ou 4 chiffres.")
+        if not re.fullmatch(r"\d{3}", valeur):
+            raise forms.ValidationError("Le code CVV doit contenir exactement 3 chiffres.")
 
         return valeur
 
