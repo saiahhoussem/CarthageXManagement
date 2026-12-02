@@ -1,330 +1,378 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Modifier le signalement{% endblock %}
+{% block title %}Modifier une présence - CarthageKids{% endblock %}
+
+{% block extra_css %}
+<link href="{% static 'compte/creer_compte.css' %}" rel="stylesheet">
+{% endblock %}
 
 {% block sidebar %}
 {% include "components/sidebar_menu.html" %}
 {% endblock %}
 
 {% block content %}
-
 <main>
-<div class="container py-5">
-
-    <div class="mb-4">
-        <h1 class="fw-semibold">
-            Modifier le signalement
-        </h1>
-    </div>
+  <div class="carte-formulaire">
 
     <div class="card shadow-sm">
-        <div class="card-body">
+      <div class="card-body p-4">
 
-            <form method="post">
-                {% csrf_token %}
+        <header class="text-center mb-4">
+          <h1>Modifier le signalement</h1>
+        </header>
 
-                {% if form.non_field_errors %}
-                    <div class="alert alert-danger">
-                        {{ form.non_field_errors }}
-                    </div>
+        <form method="post" novalidate>
+          {% csrf_token %}
+
+          <div class="corps-formulaire-champs">
+
+            <div class="row g-3 mb-3">
+
+              <div class="col-sm-6">
+                <label
+                  for="{{ form.groupe.id_for_label }}"
+                  class="form-label"
+                >
+                  {{ form.groupe.label }}
+                  <span class="champ-requis">*</span>
+                </label>
+
+                {{ form.groupe }}
+
+                {% if form.groupe.help_text %}
+                  <div class="form-text">
+                    {{ form.groupe.help_text }}
+                  </div>
                 {% endif %}
 
-                <div class="mb-3">
-                    <label
-                        for="{{ form.groupe.id_for_label }}"
-                        class="form-label"
-                    >
-                        {{ form.groupe.label }}
-                    </label>
+                {% for error in form.groupe.errors %}
+                  <div class="text-danger small">
+                    {{ error }}
+                  </div>
+                {% endfor %}
+              </div>
 
-                    {{ form.groupe }}
-
-                    {% for error in form.groupe.errors %}
-                        <div class="text-danger">
-                            {{ error }}
-                        </div>
-                    {% endfor %}
-                </div>
-
-                <div class="mb-3">
-                    <label
-                        for="{{ form.enfant.id_for_label }}"
-                        class="form-label"
-                    >
-                        {{ form.enfant.label }}
-                    </label>
-
-                    {{ form.enfant }}
-
-                    {% for error in form.enfant.errors %}
-                        <div class="text-danger">
-                            {{ error }}
-                        </div>
-                    {% endfor %}
-                </div>
-
-                <div class="mb-3">
-                    <label
-                        for="{{ form.type.id_for_label }}"
-                        class="form-label"
-                    >
-                        {{ form.type.label }}
-                    </label>
-
-                    {{ form.type }}
-
-                    {% for error in form.type.errors %}
-                        <div class="text-danger">
-                            {{ error }}
-                        </div>
-                    {% endfor %}
-                </div>
-
-                <div class="mb-3">
-                    <label
-                        for="{{ form.date.id_for_label }}"
-                        class="form-label"
-                    >
-                        {{ form.date.label }}
-                    </label>
-
-                    {{ form.date }}
-
-                    {% for error in form.date.errors %}
-                        <div class="text-danger">
-                            {{ error }}
-                        </div>
-                    {% endfor %}
-                </div>
-
-                <div
-                    class="mb-3"
-                    id="conteneur-date-fin"
+              <div class="col-sm-6">
+                <label
+                  for="{{ form.enfant.id_for_label }}"
+                  class="form-label"
                 >
-                    <label
-                        for="{{ form.date_fin.id_for_label }}"
-                        class="form-label"
-                    >
-                        {{ form.date_fin.label }}
-                    </label>
+                  {{ form.enfant.label }}
+                  <span class="champ-requis">*</span>
+                </label>
 
-                    {{ form.date_fin }}
+                {{ form.enfant }}
 
-                    {% if form.date_fin.help_text %}
-                        <div class="form-text">
-                            {{ form.date_fin.help_text }}
-                        </div>
-                    {% endif %}
+                {% if form.enfant.help_text %}
+                  <div class="form-text">
+                    {{ form.enfant.help_text }}
+                  </div>
+                {% endif %}
 
-                    {% for error in form.date_fin.errors %}
-                        <div class="text-danger">
-                            {{ error }}
-                        </div>
-                    {% endfor %}
-                </div>
+                {% for error in form.enfant.errors %}
+                  <div class="text-danger small">
+                    {{ error }}
+                  </div>
+                {% endfor %}
+              </div>
 
-                <div class="mb-3">
-                    <label
-                        for="{{ form.heure.id_for_label }}"
-                        class="form-label"
-                    >
-                        {{ form.heure.label }}
-                    </label>
+            </div>
 
-                    {{ form.heure }}
+            <div class="row g-3 mb-3">
 
-                    {% for error in form.heure.errors %}
-                        <div class="text-danger">
-                            {{ error }}
-                        </div>
-                    {% endfor %}
-                </div>
-
-                <div
-                    class="mb-3"
-                    id="conteneur-heure-fin"
+              <div class="col-sm-6">
+                <label
+                  for="{{ form.type.id_for_label }}"
+                  class="form-label"
                 >
-                    <label
-                        for="{{ form.heure_fin.id_for_label }}"
-                        class="form-label"
-                    >
-                        {{ form.heure_fin.label }}
-                    </label>
+                  {{ form.type.label }}
+                  <span class="champ-requis">*</span>
+                </label>
 
-                    {{ form.heure_fin }}
+                {{ form.type }}
 
-                    {% if form.heure_fin.help_text %}
-                        <div class="form-text">
-                            {{ form.heure_fin.help_text }}
-                        </div>
-                    {% endif %}
+                {% for error in form.type.errors %}
+                  <div class="text-danger small">
+                    {{ error }}
+                  </div>
+                {% endfor %}
+              </div>
 
-                    {% for error in form.heure_fin.errors %}
-                        <div class="text-danger">
-                            {{ error }}
-                        </div>
-                    {% endfor %}
-                </div>
+              <div class="col-sm-6">
+                <label
+                  for="{{ form.date.id_for_label }}"
+                  class="form-label"
+                >
+                  {{ form.date.label }}
+                  <span class="champ-requis">*</span>
+                </label>
 
-                <div class="mb-3">
-                    <label
-                        for="{{ form.motif.id_for_label }}"
-                        class="form-label"
-                    >
-                        {{ form.motif.label }}
-                    </label>
+                {{ form.date }}
 
-                    {{ form.motif }}
+                {% for error in form.date.errors %}
+                  <div class="text-danger small">
+                    {{ error }}
+                  </div>
+                {% endfor %}
+              </div>
 
-                    {% for error in form.motif.errors %}
-                        <div class="text-danger">
-                            {{ error }}
-                        </div>
-                    {% endfor %}
-                </div>
+            </div>
 
-                <div class="d-flex gap-2">
+            <div class="row g-3 mb-3">
 
-                    <button
-                        type="submit"
-                        class="btn btn-success"
-                    >
-                        Enregistrer les modifications
-                    </button>
+              <div
+                class="col-sm-6"
+                id="conteneur-date-fin"
+              >
+                <label
+                  for="{{ form.date_fin.id_for_label }}"
+                  class="form-label"
+                >
+                  {{ form.date_fin.label }}
+                </label>
 
-                    <a
-                        href="{% url 'registre_presences' %}"
-                        class="btn btn-secondary"
-                    >
-                        Annuler
-                    </a>
+                {{ form.date_fin }}
 
-                </div>
+                {% if form.date_fin.help_text %}
+                  <div class="form-text">
+                    {{ form.date_fin.help_text }}
+                  </div>
+                {% endif %}
 
-            </form>
+                {% for error in form.date_fin.errors %}
+                  <div class="text-danger small">
+                    {{ error }}
+                  </div>
+                {% endfor %}
+              </div>
 
-        </div>
+              <div class="col-sm-6">
+                <label
+                  for="{{ form.heure.id_for_label }}"
+                  class="form-label"
+                >
+                  {{ form.heure.label }}
+                  <span class="champ-requis">*</span>
+                </label>
+
+                {{ form.heure }}
+
+                {% for error in form.heure.errors %}
+                  <div class="text-danger small">
+                    {{ error }}
+                  </div>
+                {% endfor %}
+              </div>
+
+            </div>
+
+            <div class="row g-3 mb-3">
+
+              <div
+                class="col-sm-6"
+                id="conteneur-heure-fin"
+              >
+                <label
+                  for="{{ form.heure_fin.id_for_label }}"
+                  class="form-label"
+                >
+                  {{ form.heure_fin.label }}
+                </label>
+
+                {{ form.heure_fin }}
+
+                {% if form.heure_fin.help_text %}
+                  <div class="form-text">
+                    {{ form.heure_fin.help_text }}
+                  </div>
+                {% endif %}
+
+                {% for error in form.heure_fin.errors %}
+                  <div class="text-danger small">
+                    {{ error }}
+                  </div>
+                {% endfor %}
+              </div>
+
+              <div class="col-sm-6">
+                <label
+                  for="{{ form.motif.id_for_label }}"
+                  class="form-label"
+                >
+                  {{ form.motif.label }}
+                </label>
+
+                {{ form.motif }}
+
+                {% if form.motif.help_text %}
+                  <div class="form-text">
+                    {{ form.motif.help_text }}
+                  </div>
+                {% endif %}
+
+                {% for error in form.motif.errors %}
+                  <div class="text-danger small">
+                    {{ error }}
+                  </div>
+                {% endfor %}
+              </div>
+
+            </div>
+
+            {% for error in form.non_field_errors %}
+              <div
+                class="alerte-carthage alerte-carthage-danger"
+                role="alert"
+              >
+                <span class="alerte-carthage-icone"></span>
+                <div>{{ error }}</div>
+              </div>
+            {% endfor %}
+
+          </div>
+
+          <div class="conteneur-bouton-creer">
+
+            <button
+              type="submit"
+              class="btn btn-carthage bouton-creer-compte"
+            >
+              Enregistrer les modifications
+            </button>
+
+            <a
+              href="{% url 'registre_presences' %}"
+              class="btn btn-outline-secondary"
+            >
+              Annuler
+            </a>
+
+          </div>
+
+        </form>
+
+      </div>
     </div>
 
-</div>
+  </div>
 </main>
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
 
-    const groupeSelect =
-        document.getElementById("id_groupe");
+  const groupeSelect =
+    document.getElementById("id_groupe");
 
-    const enfantSelect =
-        document.getElementById("id_enfant");
+  const enfantSelect =
+    document.getElementById("id_enfant");
 
-    if (!groupeSelect || !enfantSelect) {
-        return;
-    }
+  if (!groupeSelect || !enfantSelect) {
+    return;
+  }
 
-    async function chargerEnfants(
-        groupeId,
-        enfantSelectionne = null
-    ) {
+  async function chargerEnfants(
+    groupeId,
+    enfantSelectionne = null
+  ) {
 
-        enfantSelect.innerHTML = "";
+    enfantSelect.innerHTML = "";
 
-        const optionVide =
-            document.createElement("option");
+    const optionVide =
+      document.createElement("option");
 
-        optionVide.value = "";
-        optionVide.textContent =
-            "Sélectionnez un enfant";
+    optionVide.value = "";
+    optionVide.textContent =
+      "Sélectionnez un enfant";
 
-        enfantSelect.appendChild(
-            optionVide
-        );
-
-        if (!groupeId) {
-            return;
-        }
-
-        try {
-
-            const response = await fetch(
-                "{% url 'enfants_par_groupe' %}?groupe="
-                + groupeId
-            );
-
-            if (!response.ok) {
-                throw new Error(
-                    "Erreur lors du chargement des enfants."
-                );
-            }
-
-            const data =
-                await response.json();
-
-            data.enfants.forEach(
-                function (enfant) {
-
-                    const option =
-                        document.createElement("option");
-
-                    option.value =
-                        enfant.id;
-
-                    option.textContent =
-                        enfant.nom;
-
-                    if (
-                        enfantSelectionne
-                        && String(enfant.id)
-                            === String(enfantSelectionne)
-                    ) {
-                        option.selected = true;
-                    }
-
-                    enfantSelect.appendChild(
-                        option
-                    );
-                }
-            );
-
-        } catch (error) {
-
-            console.error(error);
-
-            enfantSelect.innerHTML = "";
-
-            const optionErreur =
-                document.createElement("option");
-
-            optionErreur.value = "";
-            optionErreur.textContent =
-                "Impossible de charger les enfants";
-
-            enfantSelect.appendChild(
-                optionErreur
-            );
-        }
-    }
-
-    groupeSelect.addEventListener(
-        "change",
-        function () {
-            chargerEnfants(this.value);
-        }
+    enfantSelect.appendChild(
+      optionVide
     );
 
-    const groupeInitial =
-        groupeSelect.value;
-
-    const enfantInitial =
-        enfantSelect.value;
-
-    if (groupeInitial) {
-        chargerEnfants(
-            groupeInitial,
-            enfantInitial
-        );
+    if (!groupeId) {
+      return;
     }
+
+    try {
+
+      const response = await fetch(
+        "{% url 'enfants_par_groupe' %}?groupe="
+        + encodeURIComponent(groupeId)
+      );
+
+      if (!response.ok) {
+        throw new Error(
+          "Erreur lors du chargement des enfants."
+        );
+      }
+
+      const data =
+        await response.json();
+
+      data.enfants.forEach(
+        function (enfant) {
+
+          const option =
+            document.createElement("option");
+
+          option.value =
+            enfant.id;
+
+          option.textContent =
+            enfant.nom;
+
+          if (
+            enfantSelectionne
+            && String(enfant.id)
+              === String(enfantSelectionne)
+          ) {
+            option.selected = true;
+          }
+
+          enfantSelect.appendChild(
+            option
+          );
+        }
+      );
+
+    } catch (error) {
+
+      console.error(error);
+
+      enfantSelect.innerHTML = "";
+
+      const optionErreur =
+        document.createElement("option");
+
+      optionErreur.value = "";
+      optionErreur.textContent =
+        "Impossible de charger les enfants";
+
+      enfantSelect.appendChild(
+        optionErreur
+      );
+    }
+  }
+
+  groupeSelect.addEventListener(
+    "change",
+    function () {
+      chargerEnfants(this.value);
+    }
+  );
+
+  const groupeInitial =
+    groupeSelect.value;
+
+  const enfantInitial =
+    enfantSelect.value;
+
+  if (groupeInitial) {
+    chargerEnfants(
+      groupeInitial,
+      enfantInitial
+    );
+  }
 
 });
 </script>
