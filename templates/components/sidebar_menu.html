@@ -54,6 +54,21 @@
                 Enfants
             </a>
         </li>
+        <li>
+            <a href="{% url 'enregistrer_presence_admin' %}"
+                class="{% if url_actif == 'enregistrer_presence_admin' %}active{% endif %}">
+                <i class="bi bi-person-plus"></i>
+                Ajouter une présence
+            </a>
+        </li>
+
+        <li>
+            <a href="{% url 'registre_presences' %}"
+                class="{% if url_actif == 'registre_presences' or url_actif == 'modifier_presence_admin' or url_actif == 'supprimer_presence_admin' %}active{% endif %}">
+                <i class="bi bi-clock-history"></i>
+                Historique des présences
+            </a>
+        </li>
 
         <li>
             <a href="{% url 'liste_demandes_inscription' %}"

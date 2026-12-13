@@ -481,7 +481,6 @@ class PaiementCarteForm(forms.Form):
 
         return valeur
 
-
 class PresenceParentForm(forms.ModelForm):
     class Meta:
         model = Presence
@@ -497,20 +496,43 @@ class PresenceParentForm(forms.ModelForm):
         ]
 
         widgets = {
+            "enfant": forms.Select(
+                attrs={
+                    "class": "form-select",
+                }
+            ),
+            "type": forms.Select(
+                attrs={
+                    "class": "form-select",
+                }
+            ),
             "date": forms.DateInput(
-                attrs={"type": "date"}
+                attrs={
+                    "type": "date",
+                    "class": "form-control",
+                }
             ),
             "date_fin": forms.DateInput(
-                attrs={"type": "date"}
+                attrs={
+                    "type": "date",
+                    "class": "form-control",
+                }
             ),
             "heure": forms.TimeInput(
-                attrs={"type": "time"}
+                attrs={
+                    "type": "time",
+                    "class": "form-control",
+                }
             ),
             "heure_fin": forms.TimeInput(
-                attrs={"type": "time"}
+                attrs={
+                    "type": "time",
+                    "class": "form-control",
+                }
             ),
             "motif": forms.Textarea(
                 attrs={
+                    "class": "form-control",
                     "rows": 4,
                     "placeholder": (
                         "Indiquez le motif du signalement."
@@ -558,10 +580,6 @@ class PresenceParentForm(forms.ModelForm):
     def clean_date(self):
         date = self.cleaned_data.get("date")
 
-        # À la création, le parent ne peut pas
-        # signaler une présence pour une date passée.
-        # En modification, on autorise une date passée :
-        # la vue vérifie si la période est encore en cours.
         if (
             not self.instance.pk
             and date
@@ -638,20 +656,43 @@ class PresenceEducateurForm(forms.ModelForm):
         ]
 
         widgets = {
+            "enfant": forms.Select(
+                attrs={
+                    "class": "form-select",
+                }
+            ),
+            "type": forms.Select(
+                attrs={
+                    "class": "form-select",
+                }
+            ),
             "date": forms.DateInput(
-                attrs={"type": "date"}
+                attrs={
+                    "type": "date",
+                    "class": "form-control",
+                }
             ),
             "date_fin": forms.DateInput(
-                attrs={"type": "date"}
+                attrs={
+                    "type": "date",
+                    "class": "form-control",
+                }
             ),
             "heure": forms.TimeInput(
-                attrs={"type": "time"}
+                attrs={
+                    "type": "time",
+                    "class": "form-control",
+                }
             ),
             "heure_fin": forms.TimeInput(
-                attrs={"type": "time"}
+                attrs={
+                    "type": "time",
+                    "class": "form-control",
+                }
             ),
             "motif": forms.Textarea(
                 attrs={
+                    "class": "form-control",
                     "rows": 4,
                     "placeholder": (
                         "Indiquez le motif du signalement."
@@ -764,6 +805,11 @@ class PresenceAdminForm(forms.ModelForm):
         queryset=Groupe.objects.order_by("nom"),
         label="Groupe",
         empty_label="Sélectionnez un groupe",
+        widget=forms.Select(
+            attrs={
+                "class": "form-select",
+            }
+        ),
     )
 
     class Meta:
@@ -781,20 +827,43 @@ class PresenceAdminForm(forms.ModelForm):
         ]
 
         widgets = {
+            "enfant": forms.Select(
+                attrs={
+                    "class": "form-select",
+                }
+            ),
+            "type": forms.Select(
+                attrs={
+                    "class": "form-select",
+                }
+            ),
             "date": forms.DateInput(
-                attrs={"type": "date"}
+                attrs={
+                    "type": "date",
+                    "class": "form-control",
+                }
             ),
             "date_fin": forms.DateInput(
-                attrs={"type": "date"}
+                attrs={
+                    "type": "date",
+                    "class": "form-control",
+                }
             ),
             "heure": forms.TimeInput(
-                attrs={"type": "time"}
+                attrs={
+                    "type": "time",
+                    "class": "form-control",
+                }
             ),
             "heure_fin": forms.TimeInput(
-                attrs={"type": "time"}
+                attrs={
+                    "type": "time",
+                    "class": "form-control",
+                }
             ),
             "motif": forms.Textarea(
                 attrs={
+                    "class": "form-control",
                     "rows": 4,
                     "placeholder": (
                         "Indiquez le motif du signalement."
@@ -827,9 +896,9 @@ class PresenceAdminForm(forms.ModelForm):
             "Laissez vide pour une absence."
         )
 
-        self.fields[
-            "enfant"
-        ].queryset = Enfant.objects.none()
+        self.fields["enfant"].queryset = (
+            Enfant.objects.none()
+        )
 
         groupe_id = None
 
@@ -841,9 +910,9 @@ class PresenceAdminForm(forms.ModelForm):
                 self.instance.enfant.groupe_id
             )
 
-            self.fields[
-                "groupe"
-            ].initial = groupe_id
+            self.fields["groupe"].initial = (
+                groupe_id
+            )
 
         if groupe_id:
             try:
@@ -887,7 +956,9 @@ class PresenceAdminForm(forms.ModelForm):
             type_presence == Presence.Type.RETARD
             and date_debut
         ):
-            cleaned_data["date_fin"] = date_debut
+            cleaned_data["date_fin"] = (
+                date_debut
+            )
 
         elif (
             date_debut
@@ -900,11 +971,15 @@ class PresenceAdminForm(forms.ModelForm):
                 "ou postérieure à la date de début."
             )
 
-        if type_presence == Presence.Type.RETARD:
+        if (
+            type_presence
+            == Presence.Type.RETARD
+        ):
             if not heure_fin:
                 self.add_error(
                     "heure_fin",
-                    "L'heure de fin est obligatoire pour un retard."
+                    "L'heure de fin est obligatoire "
+                    "pour un retard."
                 )
 
             elif (
@@ -913,8 +988,8 @@ class PresenceAdminForm(forms.ModelForm):
             ):
                 self.add_error(
                     "heure_fin",
-                    "L'heure de fin doit être postérieure "
-                    "à l'heure de début."
+                    "L'heure de fin doit être "
+                    "postérieure à l'heure de début."
                 )
 
         else:
