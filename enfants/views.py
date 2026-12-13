@@ -477,7 +477,7 @@ def liste_enfants(request):
                 "id": enfant.id,
                 "nom": enfant.nom,
                 "prenom": enfant.prenom,
-                "date_naissance": enfant.date_naissance.strftime("%Y-%m-%d"),
+                "date_naissance": enfant.date_naissance.strftime("%d/%m/%Y"),
                 "groupe": (
                     enfant.groupe.nom
                     if enfant.groupe
