@@ -19,10 +19,12 @@ from enfants.models import (
     InscriptionActivite,
     Paiement,
     PersonneAutorisee,
+    Presence,
 )
 
-MOT_DE_PASSE_DEMO = "mdpcarthage123!"
+MOT_DE_PASSE_DEMO = "carthage123"
 NOM_FICHIER_IDENTIFIANTS = "comptes_carthagekids.txt"
+NOM_FICHIER_STRUCTURE = "structure_donnees_demo.txt"
 
 COMPTEUR_TELEPHONE = count(1)
 
@@ -85,18 +87,31 @@ class Command(BaseCommand):
             self.creer_profils_enfants(enfants)
             activites = self.creer_activites(groupes)
             self.creer_inscriptions_et_paiements(activites, enfants)
-            self.creer_demandes_inscription(familles)
+            demandes = self.creer_demandes_inscription(familles)
+            presences = self.creer_presences(enfants)
 
-        chemin_fichier = self.generer_fichier_identifiants(
+        chemin_identifiants = self.generer_fichier_identifiants(
             administrateurs,
             educateurs,
             familles,
         )
 
+        chemin_structure = self.generer_fichier_structure_donnees(
+            administrateurs=administrateurs,
+            educateurs=educateurs,
+            groupes=groupes,
+            familles=familles,
+            enfants=enfants,
+            activites=activites,
+            demandes=demandes,
+            presences=presences,
+        )
+
         self.stdout.write(
             self.style.SUCCESS(
                 f"Donnees de demonstration injectees avec succes. "
-                f"Identifiants ecrits dans {chemin_fichier}"
+                f"Identifiants ecrits dans {chemin_identifiants}. "
+                f"Structure des donnees ecrite dans {chemin_structure}."
             )
         )
 
@@ -152,6 +167,9 @@ class Command(BaseCommand):
             ("Yasmine", "Bouzid"),
             ("Mathieu", "Gagnon"),
             ("Amira", "Trabelsi"),
+            ("Samir", "Ouertani"),
+            ("Isabelle", "Tremblay"),
+            ("Nabil", "Gharbi"),
         ]
 
         return [
@@ -168,10 +186,13 @@ class Command(BaseCommand):
     def creer_groupes(self, educateurs):
         donnees = [
             ("Les Petits Poussins", Groupe.TrancheAge.BEBE, 8),
+            ("Les Bebes Curieux", Groupe.TrancheAge.BEBE, 8),
             ("Les Explorateurs", Groupe.TrancheAge.TROTTEUR, 10),
             ("Les Petits Curieux", Groupe.TrancheAge.TROTTEUR, 10),
+            ("Les Aventuriers", Groupe.TrancheAge.TROTTEUR, 10),
             ("Les Grands Reveurs", Groupe.TrancheAge.PRESCOLAIRE, 12),
             ("Les Etoiles Filantes", Groupe.TrancheAge.PRESCOLAIRE, 12),
+            ("Les Jeunes Sages", Groupe.TrancheAge.PRESCOLAIRE, 12),
         ]
 
         groupes = []
@@ -207,6 +228,13 @@ class Command(BaseCommand):
             [("Khalil", "Mansour")],
             [("Marie-Eve", "Belanger")],
             [("Youssef", "Barhoumi")],
+            [("Nizar", "Ayari"), ("Melissa", "Gagnon")],
+            [("Hugo", "Bouchard"), ("Dorra", "Mabrouk")],
+            [("Patrick", "Simard"), ("Sihem", "Jendoubi")],
+            [("Francois", "Gauthier"), ("Ines", "Ben Salah")],
+            [("Kevin", "Morin"), ("Nour", "Khemiri")],
+            [("Sebastien", "Cloutier"), ("Amal", "Zouari")],
+            [("Chedi", "Hammami")],
         ]
 
         familles = []
@@ -227,24 +255,50 @@ class Command(BaseCommand):
         return familles
 
     def creer_enfants(self, familles, groupes):
-        groupe_poussins, groupe_explorateurs, groupe_curieux, groupe_reveurs, groupe_etoiles = groupes
+        (
+            groupe_poussins,
+            groupe_bebes_curieux,
+            groupe_explorateurs,
+            groupe_curieux,
+            groupe_aventuriers,
+            groupe_reveurs,
+            groupe_etoiles,
+            groupe_sages,
+        ) = groupes
 
         donnees_enfants = [
             (0, "Yanis", "Khelifi", 420, groupe_poussins),
             (0, "Nour", "Khelifi", 760, groupe_explorateurs),
             (1, "Leo", "Lavoie", 820, groupe_explorateurs),
+            (1, "Maya", "Lavoie", 300, groupe_poussins),
             (2, "Mila", "Jlassi", 950, groupe_curieux),
             (2, "Adam", "Jlassi", 1050, groupe_curieux),
             (3, "Zoe", "Pelletier", 1450, groupe_reveurs),
-            (4, "Aymen", "Snoussi", 480, groupe_poussins),
+            (3, "Noa", "Pelletier", 1000, groupe_aventuriers),
+            (4, "Aymen", "Snoussi", 480, groupe_bebes_curieux),
+            (4, "Yasmine", "Snoussi", 1200, groupe_aventuriers),
             (5, "Noah", "Roy", 700, groupe_explorateurs),
             (6, "Rayan", "Abidi", 980, groupe_curieux),
             (7, "Clara", "Cote", 1380, groupe_reveurs),
             (7, "Jade", "Cote", 1600, groupe_etoiles),
             (8, "Lina", "Mansour", 1700, groupe_etoiles),
-            (9, "Emile", "Belanger", 360, groupe_poussins),
+            (9, "Emile", "Belanger", 360, groupe_bebes_curieux),
             (10, "Sofia", "Barhoumi", 1550, groupe_etoiles),
             (10, "Malak", "Barhoumi", 1400, groupe_reveurs),
+            (11, "Omar", "Ayari", 500, groupe_poussins),
+            (11, "Lilya", "Ayari", 1600, groupe_sages),
+            (12, "Ryan", "Bouchard", 900, groupe_curieux),
+            (12, "Sarra", "Bouchard", 1750, groupe_sages),
+            (13, "Amine", "Simard", 250, groupe_bebes_curieux),
+            (13, "Nadia", "Simard", 1100, groupe_aventuriers),
+            (14, "Karim", "Gauthier", 1300, groupe_reveurs),
+            (14, "Elyes", "Gauthier", 650, groupe_explorateurs),
+            (15, "Youssef", "Morin", 1800, groupe_etoiles),
+            (15, "Tasnim", "Morin", 400, groupe_poussins),
+            (16, "Bilel", "Cloutier", 1650, groupe_sages),
+            (16, "Chaima", "Cloutier", 850, groupe_aventuriers),
+            (17, "Hamza", "Hammami", 1400, groupe_reveurs),
+            (17, "Ranim", "Hammami", 580, groupe_bebes_curieux),
         ]
 
         enfants = []
@@ -275,6 +329,8 @@ class Command(BaseCommand):
             "Rayan": ("Oeufs", "Urticaire localisee."),
             "Jade": ("Fruits de mer", "Gonflement des levres."),
             "Emile": ("Pollen", "Eternuements et yeux larmoyants."),
+            "Nadia": ("Arachides", "Demangeaisons et rougeurs."),
+            "Hamza": ("Pollen", "Toux et congestion nasale."),
         }
 
         for enfant in enfants:
@@ -304,7 +360,16 @@ class Command(BaseCommand):
                 )
 
     def creer_activites(self, groupes):
-        groupe_poussins, groupe_explorateurs, groupe_curieux, groupe_reveurs, groupe_etoiles = groupes
+        (
+            groupe_poussins,
+            groupe_bebes_curieux,
+            groupe_explorateurs,
+            groupe_curieux,
+            groupe_aventuriers,
+            groupe_reveurs,
+            groupe_etoiles,
+            groupe_sages,
+        ) = groupes
 
         donnees = [
             {
@@ -403,6 +468,186 @@ class Command(BaseCommand):
                 "groupes": [groupe_poussins],
                 "annulee": True,
             },
+            {
+                "nom": "Atelier de musique",
+                "date": jour_futur(3),
+                "lieu": "Local de musique",
+                "frais_inscription": 0,
+                "places_disponibles": 25,
+                "heure_debut": time(10, 0),
+                "heure_fin": time(11, 0),
+                "description": "Decouverte des instruments et chansons en groupe.",
+                "groupes": [],
+                "annulee": False,
+            },
+            {
+                "nom": "Journee pyjama",
+                "date": jour_passe(20),
+                "lieu": "Salle polyvalente",
+                "frais_inscription": 0,
+                "places_disponibles": 45,
+                "heure_debut": time(9, 0),
+                "heure_fin": time(12, 0),
+                "description": "Une journee detente en pyjama avec histoires et collations.",
+                "groupes": [],
+                "annulee": False,
+            },
+            {
+                "nom": "Chasse aux tresors",
+                "date": jour_futur(14),
+                "lieu": "Parc du Boise",
+                "frais_inscription": 7,
+                "places_disponibles": 22,
+                "heure_debut": time(13, 30),
+                "heure_fin": time(15, 0),
+                "description": "Une chasse aux tresors en plein air pour les plus actifs.",
+                "groupes": [groupe_aventuriers, groupe_reveurs],
+                "annulee": False,
+            },
+            {
+                "nom": "Visite au zoo",
+                "date": jour_futur(35),
+                "lieu": "Zoo de Quebec",
+                "frais_inscription": 25,
+                "places_disponibles": 24,
+                "heure_debut": time(8, 0),
+                "heure_fin": time(15, 30),
+                "description": "Une sortie d'une journee complete pour observer les animaux.",
+                "groupes": [groupe_etoiles, groupe_sages],
+                "annulee": False,
+            },
+            {
+                "nom": "Atelier de cuisine",
+                "date": jour_passe(10),
+                "lieu": "Cuisine communautaire",
+                "frais_inscription": 6,
+                "places_disponibles": 20,
+                "heure_debut": time(10, 0),
+                "heure_fin": time(11, 30),
+                "description": "Preparation de collations saines en petits groupes.",
+                "groupes": [],
+                "annulee": False,
+            },
+            {
+                "nom": "Journee des metiers",
+                "date": jour_futur(50),
+                "lieu": "Salle polyvalente",
+                "frais_inscription": 0,
+                "places_disponibles": 40,
+                "heure_debut": time(9, 30),
+                "heure_fin": time(11, 30),
+                "description": "Des parents viennent presenter leur metier aux enfants.",
+                "groupes": [],
+                "annulee": False,
+            },
+            {
+                "nom": "Spectacle de magie",
+                "date": jour_passe(30),
+                "lieu": "Auditorium",
+                "frais_inscription": 10,
+                "places_disponibles": 50,
+                "heure_debut": time(10, 30),
+                "heure_fin": time(11, 30),
+                "description": "Un magicien presente un spectacle adapte aux tout-petits.",
+                "groupes": [],
+                "annulee": False,
+            },
+            {
+                "nom": "Sortie piscine",
+                "date": jour_futur(21),
+                "lieu": "Centre aquatique municipal",
+                "frais_inscription": 12,
+                "places_disponibles": 18,
+                "heure_debut": time(13, 0),
+                "heure_fin": time(15, 0),
+                "description": "Une sortie a la piscine encadree par les educateurs.",
+                "groupes": [groupe_explorateurs, groupe_curieux, groupe_aventuriers],
+                "annulee": False,
+            },
+            {
+                "nom": "Atelier de bricolage",
+                "date": jour_futur(7),
+                "lieu": "Local d'arts",
+                "frais_inscription": 4,
+                "places_disponibles": 16,
+                "heure_debut": time(9, 30),
+                "heure_fin": time(10, 30),
+                "description": "Creation de bricolages adaptes aux tout-petits.",
+                "groupes": [groupe_poussins, groupe_bebes_curieux],
+                "annulee": False,
+            },
+            {
+                "nom": "Fete d'halloween",
+                "date": jour_passe(45),
+                "lieu": "Cour exterieure",
+                "frais_inscription": 0,
+                "places_disponibles": 55,
+                "heure_debut": time(13, 0),
+                "heure_fin": time(15, 0),
+                "description": "Deguisements, jeux et collations pour l'halloween.",
+                "groupes": [],
+                "annulee": False,
+            },
+            {
+                "nom": "Journee cinema",
+                "date": jour_futur(28),
+                "lieu": "Salle polyvalente",
+                "frais_inscription": 8,
+                "places_disponibles": 45,
+                "heure_debut": time(13, 0),
+                "heure_fin": time(14, 30),
+                "description": "Visionnement d'un film familial avec mais souffle.",
+                "groupes": [],
+                "annulee": False,
+            },
+            {
+                "nom": "Atelier de jardinage",
+                "date": jour_passe(5),
+                "lieu": "Jardin de la garderie",
+                "frais_inscription": 0,
+                "places_disponibles": 20,
+                "heure_debut": time(10, 0),
+                "heure_fin": time(11, 0),
+                "description": "Plantation de fleurs et de legumes avec les educateurs.",
+                "groupes": [groupe_reveurs, groupe_etoiles, groupe_sages],
+                "annulee": False,
+            },
+            {
+                "nom": "Course aux oeufs",
+                "date": jour_futur(70),
+                "lieu": "Cour exterieure",
+                "frais_inscription": 0,
+                "places_disponibles": 50,
+                "heure_debut": time(10, 0),
+                "heure_fin": time(11, 30),
+                "description": "Une course aux oeufs festive pour tous les groupes.",
+                "groupes": [],
+                "annulee": False,
+            },
+            {
+                "nom": "Visite a la bibliotheque",
+                "date": jour_passe(12),
+                "lieu": "Bibliotheque municipale",
+                "frais_inscription": 0,
+                "places_disponibles": 30,
+                "heure_debut": time(9, 30),
+                "heure_fin": time(10, 30),
+                "description": "Heure du conte et decouverte des livres jeunesse.",
+                "groupes": [],
+                "annulee": False,
+            },
+            {
+                "nom": "Journee des sciences",
+                "date": jour_futur(42),
+                "lieu": "Salle polyvalente",
+                "frais_inscription": 9,
+                "places_disponibles": 28,
+                "heure_debut": time(9, 0),
+                "heure_fin": time(10, 30),
+                "description": "Des experiences scientifiques simples et amusantes.",
+                "groupes": [groupe_etoiles, groupe_sages],
+                "annulee": False,
+            },
         ]
 
         activites = []
@@ -472,15 +717,20 @@ class Command(BaseCommand):
 
     def creer_demandes_inscription(self, familles):
         donnees = [
-            (4, "Yasmine", "Snoussi", 200, "Deuxieme enfant, cherche une place pour janvier."),
             (5, "Felix", "Roy", 900, ""),
             (10, "Ines", "Barhoumi", 1500, "Disponible immediatement."),
+            (17, "Sami", "Hammami", 300, ""),
+            (13, "Leila", "Simard", 1800, "Deuxieme enfant de la famille."),
+            (8, "Amir", "Mansour", 600, "Cherche une place pour le printemps."),
+            (1, "Sophie", "Lavoie", 2000, ""),
         ]
+
+        demandes = []
 
         for indice_famille, prenom_enfant, nom_enfant, age_jours, note in donnees:
             parent = familles[indice_famille][0]
 
-            DemandeInscription.objects.get_or_create(
+            demande, _ = DemandeInscription.objects.get_or_create(
                 parent=parent,
                 prenom_enfant=prenom_enfant,
                 nom_enfant=nom_enfant,
@@ -489,6 +739,68 @@ class Command(BaseCommand):
                     "note": note,
                 },
             )
+            demandes.append(demande)
+
+        return demandes
+
+    def creer_presences(self, enfants):
+        enfants_par_nom = {
+            (enfant.prenom, enfant.nom): enfant
+            for enfant in enfants
+        }
+
+        donnees = [
+            ("Yanis", "Khelifi", Presence.Type.ABSENCE, 5, time(8, 30), None,
+             "Enfant malade, fievre.", Presence.SourceSignalement.PARENT),
+            ("Leo", "Lavoie", Presence.Type.RETARD, 3, time(9, 15), time(9, 45),
+             "Retard du matin, circulation.", Presence.SourceSignalement.PARENT),
+            ("Mila", "Jlassi", Presence.Type.ABSENCE, 10, time(8, 0), None,
+             "Rendez-vous medical.", Presence.SourceSignalement.EDUCATEUR),
+            ("Rayan", "Abidi", Presence.Type.RETARD, 2, time(8, 45), time(9, 10),
+             "Reveil tardif.", Presence.SourceSignalement.EDUCATEUR),
+            ("Clara", "Cote", Presence.Type.ABSENCE, 20, time(8, 0), None,
+             "Voyage familial.", Presence.SourceSignalement.PARENT),
+            ("Lina", "Mansour", Presence.Type.RETARD, 6, time(9, 0), time(9, 20),
+             "Transport en retard.", Presence.SourceSignalement.PARENT),
+            ("Emile", "Belanger", Presence.Type.ABSENCE, 14, time(8, 15), None,
+             "Conge familial.", Presence.SourceSignalement.EDUCATEUR),
+            ("Sofia", "Barhoumi", Presence.Type.RETARD, 1, time(8, 50), time(9, 5),
+             "Rendez-vous chez le dentiste.", Presence.SourceSignalement.PARENT),
+            ("Omar", "Ayari", Presence.Type.ABSENCE, 8, time(8, 0), None,
+             "Grippe saisonniere.", Presence.SourceSignalement.EDUCATEUR),
+            ("Karim", "Gauthier", Presence.Type.RETARD, 4, time(9, 5), time(9, 30),
+             "Retard mineur.", Presence.SourceSignalement.EDUCATEUR),
+        ]
+
+        presences = []
+
+        for prenom, nom, type_presence, jours_passes, heure, heure_fin, motif, source in donnees:
+            enfant = enfants_par_nom.get((prenom, nom))
+
+            if enfant is None:
+                continue
+
+            defauts = {
+                "heure": heure,
+                "heure_fin": heure_fin,
+                "motif": motif,
+                "source_signalement": source,
+            }
+
+            if source == Presence.SourceSignalement.PARENT:
+                defauts["parent"] = enfant.parents.first()
+            elif source == Presence.SourceSignalement.EDUCATEUR:
+                defauts["educateur"] = enfant.groupe.educateur
+
+            presence, _ = Presence.objects.get_or_create(
+                enfant=enfant,
+                date=jour_passe(jours_passes),
+                type=type_presence,
+                defaults=defauts,
+            )
+            presences.append(presence)
+
+        return presences
 
     def generer_fichier_identifiants(self, administrateurs, educateurs, familles):
         chemin = Path(settings.BASE_DIR) / NOM_FICHIER_IDENTIFIANTS
@@ -530,6 +842,91 @@ class Command(BaseCommand):
                 lignes.append(f"{parent.first_name} {parent.last_name} - {parent.username}")
 
         lignes.append("")
+
+        chemin.write_text("\n".join(lignes), encoding="utf-8")
+
+        return chemin
+
+    def generer_fichier_structure_donnees(
+        self,
+        administrateurs,
+        educateurs,
+        groupes,
+        familles,
+        enfants,
+        activites,
+        demandes,
+        presences,
+    ):
+        chemin = Path(settings.BASE_DIR) / NOM_FICHIER_STRUCTURE
+
+        nb_parents = sum(len(parents) for parents in familles)
+        nb_inscriptions = InscriptionActivite.objects.filter(
+            enfant__in=enfants
+        ).count()
+        nb_paiements = Paiement.objects.filter(
+            inscription__enfant__in=enfants
+        ).count()
+
+        lignes = [
+            "CarthageKids - Structure des donnees de demonstration",
+            "=" * 60,
+            "",
+            "Volumes injectes",
+            "-" * 60,
+            f"Administrateurs : {len(administrateurs)}",
+            f"Educateurs(trices) : {len(educateurs)}",
+            f"Groupes : {len(groupes)}",
+            f"Familles : {len(familles)}",
+            f"Parents : {nb_parents}",
+            f"Enfants : {len(enfants)}",
+            f"Activites : {len(activites)}",
+            f"Inscriptions a des activites : {nb_inscriptions}",
+            f"Paiements : {nb_paiements}",
+            f"Demandes d'inscription en attente : {len(demandes)}",
+            f"Signalements de presence (absences/retards) : {len(presences)}",
+            "",
+            f"Mot de passe partage par tous les comptes : {MOT_DE_PASSE_DEMO}",
+            "",
+            "Relations entre les entites",
+            "-" * 60,
+            "Administrateur, Educateur(trice) et Parent heritent tous du meme",
+            "modele User (compte.User), qui porte le role, le telephone et les",
+            "identifiants de connexion. Un compte appartient a un seul de ces",
+            "trois types a la fois.",
+            "",
+            "Chaque Groupe est associe a au plus un Educateur(trice) (relation",
+            "un-a-un) : un educateur gere un seul groupe, et un groupe doit",
+            "avoir un educateur assigne avant de pouvoir accueillir des enfants.",
+            "",
+            "Chaque Enfant appartient a un seul Groupe (plusieurs enfants par",
+            "groupe) et peut etre lie a un ou plusieurs Parents (relation",
+            "plusieurs-a-plusieurs), et inversement un Parent peut avoir",
+            "plusieurs enfants.",
+            "",
+            "Allergie, ContactUrgence et PersonneAutorisee sont chacun lies a",
+            "un seul Enfant (plusieurs enregistrements possibles par enfant).",
+            "",
+            "Une Activite peut cibler un ou plusieurs Groupes (relation",
+            "plusieurs-a-plusieurs) ; si aucun groupe n'est selectionne,",
+            "l'activite s'adresse a tous les groupes.",
+            "",
+            "Un enfant s'inscrit a une activite via une InscriptionActivite",
+            "(un lien unique par couple activite/enfant). Si l'activite est",
+            "payante, l'inscription peut avoir un Paiement associe (relation",
+            "un-a-un), lequel est rattache a un Parent qui a effectue le",
+            "paiement.",
+            "",
+            "Une DemandeInscription est faite par un Parent pour un enfant qui",
+            "n'est pas encore inscrit a la garderie ; elle reste En attente,",
+            "Approuvee ou Refusee, et son approbation mene normalement a la",
+            "creation d'un Enfant.",
+            "",
+            "Une Presence (absence ou retard) est liee a un seul Enfant, et",
+            "signalee soit par un Parent, soit par un Educateur(trice), soit",
+            "par un Administrateur, selon le champ source_signalement.",
+            "",
+        ]
 
         chemin.write_text("\n".join(lignes), encoding="utf-8")
 
