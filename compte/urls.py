@@ -9,8 +9,8 @@ urlpatterns = [
 
     # authentification
 
-    path("connexion/", 
-         views.connexion, 
+    path("connexion/",
+         views.connexion,
          name="connexion"
     ),
     path(
@@ -103,8 +103,8 @@ urlpatterns = [
         views.detail_educateur,
         name="detail_educateur",
     ),
-    path("educateurs/creer/", 
-             views.creer_educateur, 
+    path("educateurs/creer/",
+             views.creer_educateur,
              name="creer_educateur"
         ),
     path(
@@ -136,8 +136,8 @@ urlpatterns = [
         views.detail_parent,
         name="detail_parent",
     ),
-    path("parents/creer/", 
-             views.creer_parent, 
+    path("parents/creer/",
+             views.creer_parent,
              name="creer_parent"
         ),
     path(

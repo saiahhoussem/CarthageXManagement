@@ -80,7 +80,7 @@ class BaseCreationCompteForm(UserCreationForm):
 
     def save(self, commit=True):
         utilisateur = super().save(commit=False)
-        utilisateur.role = self.role  
+        utilisateur.role = self.role
         if commit:
             utilisateur.save()
         return utilisateur

@@ -194,7 +194,6 @@ urlpatterns = [
         name="mes_activites",
     ),
 
-    #CRUD présence
     path(
         "presences/signaler/",
         views.signaler_presence,
@@ -217,7 +216,7 @@ urlpatterns = [
         views.historique_presences_educateur,
         name="historique_presences_educateur",
     ),
-    
+
     path(
         "presences/registre/",
         views.registre_presences,
@@ -257,7 +256,7 @@ urlpatterns = [
         views.enfants_par_groupe,
         name="enfants_par_groupe",
     ),
-    
+
     path(
         "presences/educateur/<int:presence_id>/modifier/",
         views.modifier_presence_educateur,

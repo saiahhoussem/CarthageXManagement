@@ -30,16 +30,12 @@ def _acces_reserve(condition, message="Vous n'avez pas accès à cette page."):
     return decorateur
 
 
-# Réservé aux administrateurs (et superutilisateurs).
 administrateur_requis = _acces_reserve(est_administrateur)
 
-# Réservé aux parents.
 parent_requis = _acces_reserve(lambda user: user.is_parent)
 
-# Réservé aux éducateurs(trices).
 educateur_requis = _acces_reserve(lambda user: user.is_educateur)
 
-# Réservé aux éducateurs(trices) et aux parents.
 educateur_ou_parent_requis = _acces_reserve(
     lambda user: user.is_educateur or user.is_parent
 )

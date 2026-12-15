@@ -8,7 +8,6 @@ from .models import Administrateur, Educateur, User, Parent, Notification, est_a
 from .forms import ConnexionForm, CreationAdministrateurForm, ModificationAdministrateurForm, CreationEducateurForm, ModificationEducateurForm, CreationParentForm, ModificationParentForm
 from django.utils import timezone
 from django.http import JsonResponse
-from enfants.models import Enfant, Groupe, Activite
 from enfants.decorators import administrateur_requis
 from django.urls import reverse
 
@@ -19,9 +18,6 @@ from enfants.models import (
     groupes_pertinents_pour_utilisateur,
     activite_visible_par,
 )
-
-def est_superutilisateur(user):
-    return user.is_authenticated and user.is_superuser
 
 def url_tableau_bord(utilisateur):
     if utilisateur.is_superuser or utilisateur.role == User.Role.ADMINISTRATEUR:
@@ -81,7 +77,7 @@ def tableau_bord_educateur(request):
     activites_a_venir = (
         Activite.objects
         .filter(date__gte=timezone.now().date())
-        .exclude(lieu__icontains="garderie")  
+        .exclude(lieu__icontains="garderie")
         .prefetch_related("groupes")
         .annotate(nb_groupes=Count("groupes"))
         .order_by("date")
@@ -97,7 +93,7 @@ def tableau_bord_educateur(request):
 
     return render(request, "compte/tableau_bord.html", {
         "titre": "Éducateur",
-        "role_page": "educateur",   
+        "role_page": "educateur",
         "activites": activites,
     })
 @login_required
@@ -111,7 +107,7 @@ def tableau_bord_parent(request):
     activites_a_venir = (
         Activite.objects
         .filter(date__gte=timezone.now().date())
-        .exclude(lieu__icontains="garderie") 
+        .exclude(lieu__icontains="garderie")
         .prefetch_related("groupes")
         .annotate(nb_groupes=Count("groupes"))
         .order_by("date")

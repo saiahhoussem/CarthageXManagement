@@ -295,8 +295,8 @@ class ActiviteForm(forms.ModelForm):
         fields = [
             "nom",
             "date",
-            "heure_debut",     
-            "heure_fin",       
+            "heure_debut",
+            "heure_fin",
             "lieu",
             "frais_inscription",
             "places_disponibles",

@@ -1082,7 +1082,7 @@ def mes_activites(request):
 
     toutes_les_activites = (
         Activite.objects
-        .exclude(lieu__icontains="garderie")  
+        .exclude(lieu__icontains="garderie")
         .prefetch_related("groupes")
         .annotate(
             nb_groupes=Count("groupes", distinct=True),
@@ -1125,11 +1125,11 @@ def mes_activites(request):
                 "date": activite.date.strftime(
                     "%d/%m/%Y"
                 ),
-                "heure_debut": (                                   
+                "heure_debut": (
                     activite.heure_debut.strftime("%H:%M")
                     if activite.heure_debut else None
                 ),
-                "heure_fin": (                                      
+                "heure_fin": (
                     activite.heure_fin.strftime("%H:%M")
                     if activite.heure_fin else None
                 ),

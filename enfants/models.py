@@ -752,16 +752,12 @@ class Presence(models.Model):
     def clean(self):
         super().clean()
 
-        # Pour un retard, la date de fin correspond
-        # automatiquement à la date de début.
         if (
             self.type == self.Type.RETARD
             and self.date
         ):
             self.date_fin = self.date
 
-        # Pour une absence, la date de fin ne peut pas
-        # être antérieure à la date de début.
         if (
             self.type == self.Type.ABSENCE
             and self.date
@@ -775,8 +771,6 @@ class Presence(models.Model):
                 )
             })
 
-        # Pour un retard, l'heure de fin est obligatoire
-        # et doit être postérieure à l'heure de début.
         if self.type == self.Type.RETARD:
 
             if not self.heure_fin:
@@ -799,12 +793,9 @@ class Presence(models.Model):
                     )
                 })
 
-        # Pour une absence, heure_fin n'est pas utilisée.
         if self.type == self.Type.ABSENCE:
             self.heure_fin = None
 
-        # Vérification des chevauchements
-        # uniquement pour les absences.
         if (
             self.enfant_id
             and self.type == self.Type.ABSENCE
@@ -833,8 +824,6 @@ class Presence(models.Model):
                 )
             )
 
-            # En modification, on ignore
-            # la présence elle-même.
             if self.pk:
                 absences_existantes = (
                     absences_existantes.exclude(
@@ -851,16 +840,12 @@ class Presence(models.Model):
                 })
 
     def save(self, *args, **kwargs):
-        # Un retard doit toujours avoir
-        # date_fin = date.
         if (
             self.type == self.Type.RETARD
             and self.date
         ):
             self.date_fin = self.date
 
-        # Une absence ne doit pas conserver
-        # d'heure de fin.
         if self.type == self.Type.ABSENCE:
             self.heure_fin = None
 
